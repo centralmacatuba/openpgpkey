@@ -46,7 +46,7 @@ Configure a Pages project with:
 | Production branch | `principal` |
 | Framework preset | None |
 | Build command | Leave empty |
-| Build output directory | `/` (repository root) |
+| Build output directory | `.` (repository root) |
 | Custom domain | `openpgpkey.centralmacatuba.qzz.io` |
 
 Connect the repository to Cloudflare Pages and enable automatic production deployments from the `principal` branch. Configure the custom domain and its DNS/HTTPS through Cloudflare.
