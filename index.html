@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Subdomínio OpenPGP da Central Macatuba: distribuição automatizada da chave pública por meio do Web Key Directory (WKD).">
+  <title>OpenPGP · Central Macatuba</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0b0d;
+      --surface: #141417;
+      --surface-2: #1b1b20;
+      --text: #f5f5f6;
+      --muted: #b5b5bd;
+      --red: #ff2424;
+      --red-soft: #ff4545;
+      --line: #303037;
+      --radius: 22px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 85% 5%, rgba(255,36,36,.16), transparent 34rem),
+        radial-gradient(ellipse at 0% 65%, rgba(255,36,36,.07), transparent 30rem),
+        var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid var(--red-soft); outline-offset: 4px; border-radius: 5px; }
+    .wrap { width: min(100% - 40px, 1080px); margin-inline: auto; }
+    header { padding: 26px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 750; letter-spacing: -.03em; }
+    .mark {
+      display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
+      background: var(--red); color: white; font-size: 1.05rem; font-weight: 900;
+      box-shadow: 0 8px 30px rgba(255,36,36,.22);
+    }
+    .brand small { display: block; color: var(--muted); font-size: .72rem; font-weight: 550; letter-spacing: .08em; text-transform: uppercase; }
+    main { padding: clamp(42px, 9vw, 104px) 0 76px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: #ff7777; font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 16px var(--red); }
+    h1 { max-width: 850px; margin: 18px 0 20px; font-size: clamp(2.5rem, 7vw, 5.4rem); line-height: 1.02; letter-spacing: -.065em; }
+    h1 span { color: var(--red); }
+    .intro { max-width: 720px; margin: 0; color: var(--muted); font-size: clamp(1.02rem, 2vw, 1.2rem); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .button {
+      display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+      min-height: 48px; padding: 11px 18px; border: 1px solid var(--line); border-radius: 12px;
+      text-decoration: none; font-weight: 750; transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); border-color: #666; }
+    .button.primary { color: white; background: var(--red); border-color: var(--red); }
+    .button.primary:hover { background: #e51d1d; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: clamp(48px, 8vw, 82px); }
+    .card { min-width: 0; padding: clamp(20px, 3vw, 28px); border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 65%), var(--surface); }
+    .card.wide { grid-column: 1 / -1; }
+    .icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 18px; border-radius: 13px; color: #ff7777; background: rgba(255,36,36,.12); font-size: 1.2rem; }
+    h2 { margin: 0 0 10px; font-size: 1.2rem; letter-spacing: -.025em; }
+    p { margin: 0; color: var(--muted); }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+    .address { display: inline-block; margin-top: 14px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: #fff; font-size: .92rem; }
+    .endpoint { display: block; margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #09090b; color: #ffaaaa; font-size: .82rem; overflow-wrap: anywhere; }
+    .note { margin-top: 22px; padding-left: 14px; border-left: 3px solid var(--red); font-size: .9rem; }
+    footer { padding: 24px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+    footer a { color: #ff7777; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 680px) {
+      .wrap { width: min(100% - 32px, 1080px); }
+      header { padding: 18px 0; }
+      main { padding-top: 48px; }
+      .grid { grid-template-columns: 1fr; gap: 13px; margin-top: 48px; }
+      .card.wide { grid-column: auto; }
+      .actions { flex-direction: column; }
+      .button { width: 100%; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="https://centralmacatuba.qzz.io/" aria-label="Central Macatuba — página principal">
+        <span class="mark" aria-hidden="true">CM</span>
+        <span>Central Macatuba<small>Infraestrutura digital independente</small></span>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="eyebrow"><span class="dot" aria-hidden="true"></span> OpenPGP · Web Key Directory</div>
+    <h1>Chaves públicas.<br><span>Comunicação confiável.</span></h1>
+    <p class="intro">
+      Este subdomínio é dedicado à publicação da chave pública OpenPGP da Central Macatuba
+      por meio do Web Key Directory (WKD). Ele permite que clientes de e-mail e ferramentas
+      compatíveis encontrem a chave pública associada ao endereço institucional do projeto.
+    </p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/centralmacatuba/openpgpkey">Ver repositório ↗</a>
+      <a class="button" href="https://centralmacatuba.qzz.io/">Central Macatuba ↗</a>
+    </div>
+
+    <section class="grid" aria-label="Informações sobre o serviço">
+      <article class="card">
+        <div class="icon" aria-hidden="true">⌁</div>
+        <h2>O que é WKD?</h2>
+        <p>O Web Key Directory é um padrão que permite localizar automaticamente chaves públicas OpenPGP a partir de um endereço de e-mail, facilitando a configuração de criptografia e verificação de assinaturas.</p>
+      </article>
+      <article class="card">
+        <div class="icon" aria-hidden="true">✉</div>
+        <h2>Identidade publicada</h2>
+        <p>A chave pública disponibilizada aqui corresponde ao endereço:</p>
+        <span class="address mono">centralmacatuba@centralmacatuba.qzz.io</span>
+      </article>
+      <article class="card wide">
+        <div class="icon" aria-hidden="true">↗</div>
+        <h2>Endpoint de descoberta WKD</h2>
+        <p>Clientes compatíveis consultam o caminho abaixo usando o método avançado do WKD. Esta página é apenas informativa; o endpoint entrega os dados OpenPGP em formato binário.</p>
+        <code class="endpoint">/.well-known/openpgpkey/centralmacatuba.qzz.io/hu/rbqwoa1dofdbin5ucajar866q371mus3</code>
+        <p class="note">A publicação de uma chave não garante, por si só, a identidade de seu titular. Antes de confiar nela, confira o fingerprint por um canal independente.</p>
+      </article>
+      <article class="card wide">
+        <div class="icon" aria-hidden="true">⌘</div>
+        <h2>Transparência e código-fonte</h2>
+        <p>Os arquivos públicos do WKD, sua estrutura e as instruções de publicação são mantidos em um repositório aberto. Consulte o histórico para acompanhar alterações na chave publicada e na infraestrutura.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/centralmacatuba/openpgpkey">centralmacatuba/openpgpkey ↗</a>
+          <a class="button" href="https://github.com/centralmacatuba/openpgpkey/blob/principal/README.md">Documentação ↗</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>© Central Macatuba · Projeto independente</span>
+      <span>Distribuição pública de chave OpenPGP via WKD.</span>
+    </div>
+  </footer>
+</body>
+</html>
