@@ -1,0 +1,2 @@
+# Os arquivos WKD são dados OpenPGP binários; não aplicar conversões de texto.
+/.well-known/openpgpkey/** -text
