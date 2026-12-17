@@ -1,20 +1,20 @@
 # Central Macatuba — OpenPGP Web Key Directory
 
-Public static publication of the Central Macatuba OpenPGP public key through the **Web Key Directory (WKD)** advanced method.
+Repositório público para distribuição da chave pública OpenPGP da **Central Macatuba** por meio do **Web Key Directory (WKD)**, utilizando o método avançado.
 
-This repository contains only public WKD material and its documentation. It is intended to be deployed as a static site by Cloudflare Pages. Deployment is configured in the Cloudflare dashboard and is deliberately not managed by a GitHub Actions workflow.
+Este repositório contém somente material público necessário à publicação do WKD e sua documentação. A hospedagem será feita como site estático pelo Cloudflare Pages. A implantação é gerenciada pela integração nativa do Cloudflare Pages com o GitHub, sem workflow de deploy no GitHub Actions.
 
-## Published identity
+## Identidade publicada
 
-- Address: `centralmacatuba@centralmacatuba.qzz.io`
-- Primary key fingerprint: `54315C86E7BFDB72C2DC55FA2AC4F01CC24E234F`
-- Encryption subkey fingerprint: `AECAB98930963FF7B80D4E7F537142844AB89365`
-- WKD method: Advanced
-- Custom hostname: `openpgpkey.centralmacatuba.qzz.io`
+- Endereço: `centralmacatuba@centralmacatuba.qzz.io`
+- Fingerprint da chave principal: `54315C86E7BFDB72C2DC55FA2AC4F01CC24E234F`
+- Fingerprint da subchave de criptografia: `AECAB98930963FF7B80D4E7F537142844AB89365`
+- Método WKD: avançado (Advanced Method)
+- Hostname: `openpgpkey.centralmacatuba.qzz.io`
 
-## WKD file layout
+## Estrutura do WKD
 
-The published key must be stored as binary OpenPGP data (not ASCII-armored text and not Base64) at:
+A chave deve ser armazenada como dado OpenPGP **binário** — não como texto ASCII Armor e nem como Base64 — no seguinte caminho:
 
 ```text
 .well-known/
@@ -24,61 +24,65 @@ The published key must be stored as binary OpenPGP data (not ASCII-armored text 
             └── rbqwoa1dofdbin5ucajar866q371mus3
 ```
 
-The WKD lookup URL is:
+URL de consulta WKD:
 
 ```text
 https://openpgpkey.centralmacatuba.qzz.io/.well-known/openpgpkey/centralmacatuba.qzz.io/hu/rbqwoa1dofdbin5ucajar866q371mus3?l=centralmacatuba
 ```
 
-The file is named using the WKD hash for the local part `centralmacatuba`. The expected SHA-256 of the currently prepared binary file is:
+O nome do arquivo é o hash WKD correspondente à parte local `centralmacatuba` do endereço de e-mail. O SHA-256 esperado do arquivo binário atualmente preparado é:
 
 ```text
 e231e450ab700052dad59398711be0366808781874312b9ac4d6915e150dc014
 ```
 
-## Cloudflare Pages
+Esse hash serve para conferir a integridade do arquivo preparado; ele deve ser recalculado e atualizado na documentação quando o conteúdo da chave publicada mudar.
 
-Configure a Pages project with:
+## Publicação pelo Cloudflare Pages
 
-| Setting | Value |
+Configuração prevista para o projeto Pages:
+
+| Configuração | Valor |
 | --- | --- |
-| Git repository | `centralmacatuba/openpgpkey` |
-| Production branch | `principal` |
-| Framework preset | None |
-| Build command | Leave empty |
-| Build output directory | `.` (repository root) |
-| Custom domain | `openpgpkey.centralmacatuba.qzz.io` |
+| Repositório Git | `centralmacatuba/openpgpkey` |
+| Branch de produção | `principal` |
+| Preset de framework | None / Nenhum |
+| Comando de build | Vazio |
+| Diretório de saída | `.` (raiz do repositório) |
+| Domínio personalizado | `openpgpkey.centralmacatuba.qzz.io` |
 
-Connect the repository to Cloudflare Pages and enable automatic production deployments from the `principal` branch. Configure the custom domain and its DNS/HTTPS through Cloudflare.
+Conecte o repositório ao Cloudflare Pages, habilite os deploys automáticos da branch `principal` e configure o domínio personalizado, o DNS e o HTTPS no Cloudflare.
 
-There is intentionally **no `.github/workflows/deploy.yml`**: Cloudflare Pages performs deployments directly from Git integration.
+**Não existe `.github/workflows/deploy.yml` intencionalmente.** O próprio Cloudflare Pages acompanha os commits da branch de produção e executa a publicação.
 
-## Updating the public key
+## Atualização da chave pública
 
-When the public key or its subkeys change:
+Quando a chave pública ou suas subchaves forem alteradas:
 
-1. Export the updated public key in binary form.
-2. Generate the WKD hash with `gpg-wks-client print-wkd-hash centralmacatuba@centralmacatuba.qzz.io`.
-3. Place the binary export at the matching `.well-known/openpgpkey/centralmacatuba.qzz.io/hu/<hash>` path.
-4. Verify that the file is binary OpenPGP data and validate its SHA-256.
-5. Commit and push the change to `principal`; Cloudflare Pages will deploy it automatically.
+1. Exporte a chave pública atualizada em formato binário.
+2. Gere o hash WKD com `gpg-wks-client print-wkd-hash centralmacatuba@centralmacatuba.qzz.io`.
+3. Coloque o arquivo binário no caminho correspondente: `.well-known/openpgpkey/centralmacatuba.qzz.io/hu/<hash>`.
+4. Confira se o arquivo é dado OpenPGP binário e valide seu SHA-256.
+5. Revise as alterações e envie o commit para a branch `principal`. O Cloudflare Pages fará o deploy automaticamente.
 
-Example export command:
+Exemplo de exportação (substitua `<hash>` pelo hash retornado pelo comando):
 
 ```sh
+mkdir -p .well-known/openpgpkey/centralmacatuba.qzz.io/hu
+
 gpg --export --export-options export-minimal,no-export-attributes \
   centralmacatuba@centralmacatuba.qzz.io \
   > .well-known/openpgpkey/centralmacatuba.qzz.io/hu/<hash>
 ```
 
-If the WKD hash changes, remove the obsolete published hash file in the same commit unless it is intentionally being retained for a documented compatibility reason.
+Se o hash WKD mudar, remova o arquivo antigo no mesmo commit, a menos que exista uma razão documentada para mantê-lo.
 
-## Security
+## Segurança
 
-- **Never commit private keys**, secret key exports, passphrases, or private-key backups.
-- Do not publish revocation certificates in this repository.
-- Only publish the public key and public metadata required by WKD.
-- Review every changed file before pushing.
-- WKD publication distributes a public key; it does not by itself prove that a key is trusted. Verify the fingerprint through an independent trusted channel.
+- **Nunca envie chaves privadas**, exportações de chaves secretas, senhas ou backups de chave privada para este repositório.
+- Não publique certificados de revogação aqui.
+- Mantenha neste repositório somente a chave pública e os metadados públicos necessários ao WKD.
+- Revise todos os arquivos adicionados ou modificados antes de enviar um commit.
+- A publicação via WKD distribui uma chave pública, mas não comprova, por si só, que ela é confiável. Confirme o fingerprint por um canal independente e confiável.
 
-The repository is an independent Central Macatuba project and is not an official municipal-government service.
+A Central Macatuba é um projeto independente e este repositório não representa um serviço oficial da administração municipal.
