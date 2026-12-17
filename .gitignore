@@ -1,0 +1,20 @@
+# Private OpenPGP secret-key exports and backups
+GPG_privada.asc
+*private*.asc
+*secret*.asc
+*.gpg-secret
+*.sec
+*.secret
+*.key
+
+# Revocation certificates
+*.rev
+*revocation*
+
+# Local keyrings, temporary exports and editor/OS files
+.gnupg/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
