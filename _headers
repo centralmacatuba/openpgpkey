@@ -1,0 +1,9 @@
+/.well-known/openpgpkey/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+
+/.well-known/openpgpkey/centralmacatuba.qzz.io/policy
+  Content-Type: text/plain; charset=utf-8
+
+/.well-known/openpgpkey/centralmacatuba.qzz.io/hu/*
+  Content-Type: application/octet-stream

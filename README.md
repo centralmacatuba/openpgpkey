@@ -20,9 +20,12 @@ A chave deve ser armazenada como dado OpenPGP **binário** — não como texto A
 .well-known/
 └── openpgpkey/
     └── centralmacatuba.qzz.io/
+        ├── policy
         └── hu/
             └── rbqwoa1dofdbin5ucajar866q371mus3
 ```
+
+O arquivo `policy` é obrigatório no WKD, mesmo sem nenhuma flag definida; ele contém apenas um comentário (linhas iniciadas por `#` são ignoradas pelos clientes), o que equivale a uma policy vazia. O arquivo `_headers`, na raiz do repositório, faz o Cloudflare Pages responder aos caminhos do WKD com `Access-Control-Allow-Origin: *` e os `Content-Type` corretos (`text/plain` para a policy e `application/octet-stream` para a chave).
 
 URL de consulta WKD:
 
